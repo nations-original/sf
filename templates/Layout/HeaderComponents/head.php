@@ -10,7 +10,7 @@ final class head extends AbstractView { public function show(): void { ?>
   <!--@formatter:on-->
 
   <!DOCTYPE html>
-<html lang="<?= htmlspecialchars( DEFAULT_LOCALE, ENT_QUOTES, 'UTF-8' ) ?>">
+<html lang="<?= DEFAULT_LOCALE ?>">
   <head>
     <link rel="stylesheet" href="<?= htmlspecialchars( manifest_asset('app.css'), ENT_QUOTES, 'UTF-8' ) ?>">
     <?php if ( manifest_has('vendor.js') ): ?>
