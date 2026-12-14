@@ -1,10 +1,33 @@
 # PHP Simple Framework
 
-A lightweight, modern PHP 8.3+ framework built on top of Symfony and Doctrine, designed for rapid web application development with clean attribute-based configuration.
+[![Packagist Version](https://img.shields.io/packagist/v/nations-original/sf)](https://packagist.org/packages/nations-original/sf)
+[![PHP Version](https://img.shields.io/packagist/dependency-v/nations-original/sf/php)](https://packagist.org/packages/nations-original/sf)
+[![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 
-**Package:** `nations-original/sf`
-**Namespace:** `PHP_SF\System\`
-**License:** ISC
+**A drop-in performance layer for Symfony 8.1 apps.** Keep your bundles, Doctrine entity managers, console commands, and Messenger workers — PHP-SF adds attribute-based routing resolved from a cached flat table, class-based views, and a unified Redis/APCu cache alongside the Symfony kernel, not instead of it.
+
+```bash
+composer require nations-original/sf
+```
+
+```php
+use PHP_SF\System\Attributes\Route;
+use PHP_SF\System\Classes\Abstracts\AbstractController;
+use PHP_SF\System\Core\Response;
+
+class PostController extends AbstractController
+{
+    #[Route(url: 'posts/{id}', httpMethod: 'GET', name: 'post_show')]
+    public function show(int $id): Response
+    {
+        return $this->ok(['id' => $id]);
+    }
+}
+```
+
+Routes the framework doesn't match fall through to Symfony, so existing controllers keep working unchanged. Starting a new project? `composer create-project nations-original/sf-template my-app`.
+
+**Package:** `nations-original/sf` · **Namespace:** `PHP_SF\System\` · **License:** ISC
 **Author:** Dmytro Dyvulskyi — CEO & Lead Developer, Nations Original
 
 ---
@@ -42,7 +65,7 @@ To add the framework to an existing Symfony project:
 composer require nations-original/sf
 ```
 
-Requires PHP **8.3+** with strict typing, plus `ext-apcu`, `ext-redis`. See [Installation guide](https://wiki.nations-original.com/framework/getting-started/installation) for full prerequisites.
+Requires PHP **8.5** with strict typing, plus `ext-apcu`, `ext-redis`. See [Installation guide](https://wiki.nations-original.com/framework/getting-started/installation) for full prerequisites.
 
 ---
 
@@ -116,6 +139,8 @@ Full reference: [Controllers](https://wiki.nations-original.com/framework/core/c
 ### Views
 
 Views are PHP classes that extend `AbstractView` and implement a `show()` method. Output buffering captures the rendered HTML; the framework injects the configured header and footer automatically.
+
+Naming in these samples is convention, not enforcement: the docs use snake_case view class names (matching the route method name) and lowercase middleware names, but plain PascalCase classes work too.
 
 Full reference: [Views](https://wiki.nations-original.com/framework/core/views).
 
@@ -223,4 +248,4 @@ Full reference: [RabbitMQ](https://wiki.nations-original.com/framework/infrastru
 
 ## License
 
-ISC — see [LICENSE.MD](LICENSE.MD).
+ISC — see [LICENSE](LICENSE).
