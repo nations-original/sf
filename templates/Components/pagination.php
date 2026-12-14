@@ -20,7 +20,7 @@ final class pagination extends AbstractView { public function show(): void { ?>
 
   <ul class="page-numbers pagination pagination-sm">
     <?php if ( isset( $this->pages['first'] ) ) : ?>
-      <li class="pagination-link enabled" onclick="<?= "$this->onclickFunction({$this->pages['first']})" ?>">
+      <li class="pagination-link enabled" onclick="<?= htmlspecialchars( "$this->onclickFunction({$this->pages['first']})", ENT_QUOTES, 'UTF-8' ) ?>">
         <span><?= $this->pages['first'] ?></span>
       </li>
 
@@ -38,7 +38,7 @@ final class pagination extends AbstractView { public function show(): void { ?>
 
     <?php if ( isset( $this->pages['page2left'] ) ) : ?>
 
-      <li class="pagination-link enabled" onclick="<?= "$this->onclickFunction({$this->pages['page2left']})" ?>">
+      <li class="pagination-link enabled" onclick="<?= htmlspecialchars( "$this->onclickFunction({$this->pages['page2left']})", ENT_QUOTES, 'UTF-8' ) ?>">
         <span><?= $this->pages['page2left'] ?></span>
       </li>
 
@@ -47,7 +47,7 @@ final class pagination extends AbstractView { public function show(): void { ?>
 
     <?php if ( isset( $this->pages['page1left'] ) ) : ?>
 
-      <li class="pagination-link enabled" onclick="<?= "$this->onclickFunction({$this->pages['page1left']})" ?>">
+      <li class="pagination-link enabled" onclick="<?= htmlspecialchars( "$this->onclickFunction({$this->pages['page1left']})", ENT_QUOTES, 'UTF-8' ) ?>">
         <span><?= $this->pages['page1left'] ?></span>
       </li>
 
@@ -60,7 +60,7 @@ final class pagination extends AbstractView { public function show(): void { ?>
 
     <?php if ( isset( $this->pages['page1right'] ) ) : ?>
 
-      <li class="pagination-link enabled" onclick="<?= "$this->onclickFunction({$this->pages['page1right']})" ?>">
+      <li class="pagination-link enabled" onclick="<?= htmlspecialchars( "$this->onclickFunction({$this->pages['page1right']})", ENT_QUOTES, 'UTF-8' ) ?>">
         <span><?= $this->pages['page1right'] ?></span>
       </li>
 
@@ -68,7 +68,7 @@ final class pagination extends AbstractView { public function show(): void { ?>
 
 
     <?php if ( isset( $this->pages['page2right'] ) ) : ?>
-      <li class="pagination-link enabled" onclick="<?= "$this->onclickFunction({$this->pages['page2right']})" ?>">
+      <li class="pagination-link enabled" onclick="<?= htmlspecialchars( "$this->onclickFunction({$this->pages['page2right']})", ENT_QUOTES, 'UTF-8' ) ?>">
         <span><?= $this->pages['page2right'] ?></span>
       </li>
 
@@ -80,7 +80,7 @@ final class pagination extends AbstractView { public function show(): void { ?>
           </li>
         <?php endif ?>
 
-        <li class="pagination-link enabled" onclick="<?= "$this->onclickFunction({$this->pages['last']})" ?>">
+        <li class="pagination-link enabled" onclick="<?= htmlspecialchars( "$this->onclickFunction({$this->pages['last']})", ENT_QUOTES, 'UTF-8' ) ?>">
           <span><?= $this->pages['last'] ?></span>
         </li>
 

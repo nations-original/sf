@@ -68,7 +68,8 @@ final class Response extends \Symfony\Component\HttpFoundation\Response
                 echo '</div>';
             } elseif (null !== $this->renderedContent) {
                 if ($withLayout) {
-                    echo '<div class="' . $this->contentCssClass . '">' . $this->renderedContent . '</div>';
+                    $cssClass = htmlspecialchars((string) $this->contentCssClass, ENT_QUOTES, 'UTF-8');
+                    echo '<div class="' . $cssClass . '">' . $this->renderedContent . '</div>';
                 } else {
                     echo $this->renderedContent;
                 }
@@ -115,7 +116,8 @@ final class Response extends \Symfony\Component\HttpFoundation\Response
             <?php
         } elseif (null !== $this->renderedContent) {
             if ($withLayout) {
-                echo '<div class="' . $this->contentCssClass . '">' . $this->renderedContent . '</div>';
+                $cssClass = htmlspecialchars((string) $this->contentCssClass, ENT_QUOTES, 'UTF-8');
+                echo '<div class="' . $cssClass . '">' . $this->renderedContent . '</div>';
             } else {
                 echo $this->renderedContent;
             }

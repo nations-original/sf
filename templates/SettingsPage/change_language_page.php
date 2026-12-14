@@ -17,7 +17,7 @@ final class change_language_page extends AbstractView { public function show(): 
     <label for="language"> <?= _t( 'settings.language_form.select_label' ) ?> <br /><br />
       <select name="lang" id="language">
         <?php foreach ( LANGUAGES_LIST as $lang ) : ?>
-          <option value="<?= $lang ?>"><?= Locale::getLocaleName( $lang ) ?></option>
+          <option value="<?= $lang ?>"><?= htmlspecialchars( Locale::getLocaleName( $lang ), ENT_QUOTES, 'UTF-8' ) ?></option>
         <?php endforeach; ?>
       </select>
     </label>
