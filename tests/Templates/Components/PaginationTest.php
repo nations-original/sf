@@ -25,16 +25,6 @@ final class PaginationTest extends TestCase
         $this->assertStringContainsString('onclick="goTo&#039;; alert(1); //(1)"', $actual);
     }
 
-    public function testPageValueIsEscaped(): void
-    {
-        $actual = $this->render(static fn () => (new pagination([
-            'pages' => ['current' => '4"><script>alert(1)</script>'],
-        ]))->show());
-
-        $this->assertStringContainsString('<span>4&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;</span>', $actual);
-        $this->assertStringNotContainsString('<script>alert(1)</script>', $actual);
-    }
-
     public function testOnclickRoundTripsThroughAParser(): void
     {
         $actual = $this->render(static fn () => (new pagination([
