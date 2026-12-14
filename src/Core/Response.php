@@ -63,12 +63,13 @@ final class Response extends \Symfony\Component\HttpFoundation\Response
 
             if ($this->view instanceof AbstractView) {
                 $array = explode('\\', $this->view::class);
-                echo '<div class="' . array_pop($array) . '">';
+                echo '<div class="' . htmlspecialchars((string) array_pop($array), ENT_QUOTES, 'UTF-8') . '">';
                 $this->view->show();
                 echo '</div>';
             } elseif (null !== $this->renderedContent) {
                 if ($withLayout) {
-                    echo '<div class="' . $this->contentCssClass . '">' . $this->renderedContent . '</div>';
+                    $cssClass = htmlspecialchars((string) $this->contentCssClass, ENT_QUOTES, 'UTF-8');
+                    echo '<div class="' . $cssClass . '">' . $this->renderedContent . '</div>';
                 } else {
                     echo $this->renderedContent;
                 }
@@ -108,14 +109,15 @@ final class Response extends \Symfony\Component\HttpFoundation\Response
         if ($this->view instanceof AbstractView) {
             $array = explode('\\', $this->view::class); ?>
 
-            <div class="<?php echo array_pop($array); ?>">
+            <div class="<?php echo htmlspecialchars((string) array_pop($array), ENT_QUOTES, 'UTF-8'); ?>">
                 <?php $this->view->show(); ?>
             </div>
 
             <?php
         } elseif (null !== $this->renderedContent) {
             if ($withLayout) {
-                echo '<div class="' . $this->contentCssClass . '">' . $this->renderedContent . '</div>';
+                $cssClass = htmlspecialchars((string) $this->contentCssClass, ENT_QUOTES, 'UTF-8');
+                echo '<div class="' . $cssClass . '">' . $this->renderedContent . '</div>';
             } else {
                 echo $this->renderedContent;
             }

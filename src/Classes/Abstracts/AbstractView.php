@@ -61,7 +61,8 @@ abstract class AbstractView
     {
         if (null !== $engine = TemplateEngineRegistry::resolve($view)) {
             if ($htmlClassTagEnabled) {
-                echo sprintf('<div class="%s">', TemplateEngineRegistry::templateCssClass($view));
+                $cssClass = htmlspecialchars(TemplateEngineRegistry::templateCssClass($view), ENT_QUOTES, 'UTF-8');
+                echo sprintf('<div class="%s">', $cssClass);
             }
 
             echo $engine->render($view, [...$this->data, ...$data]);
@@ -85,7 +86,7 @@ abstract class AbstractView
             } else {
                 $array = explode('\\', $view);
                 if ($class->isViewClassTagEnabled()) {
-                    echo sprintf('<div class="%s">', array_pop($array));
+                    echo sprintf('<div class="%s">', htmlspecialchars((string) array_pop($array), ENT_QUOTES, 'UTF-8'));
                 }
 
                 $class->show();
