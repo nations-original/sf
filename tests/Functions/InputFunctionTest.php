@@ -2,6 +2,7 @@
 
 namespace PHP_SF\Tests\Functions;
 
+use DOMDocument;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -200,6 +201,95 @@ final class InputFunctionTest extends TestCase
         input('input_name', customAttributes: ['data-attr' => 'value', 'data-attr2' => 1]);
     }
 
+    // region Escaping
+    public function testDefaultValueWithApostropheIsEscaped(): void
+    {
+        $actual = input('name', defaultValue: "Captain's Chair");
+        $expected = "<input type='text' required id='name' name='name' value='Captain&#039;s Chair' minlength='1' maxlength='255'>";
+
+        $this->assertEquals($expected, $actual);
+    }
+
+    public function testDefaultValueRoundTripsThroughAParser(): void
+    {
+        $value = "Captain's Chair \"<>&";
+
+        $this->assertSame($value, $this->parsedAttribute(input('name', defaultValue: $value), 'value'));
+    }
+
+    #[DataProvider('specialCharacterProvider')]
+    public function testDefaultValueEscapesSpecialCharacters(string $value, string $escaped): void
+    {
+        $this->assertStringContainsString("value='$escaped'", input('name', defaultValue: $value));
+    }
+
+    #[DataProvider('specialCharacterProvider')]
+    public function testFormValueFallbackEscapesSpecialCharacters(string $value, string $escaped): void
+    {
+        $GLOBALS['form_data']['name'] = $value;
+
+        $this->assertStringContainsString("value='$escaped'", input('name'));
+    }
+
+    #[DataProvider('specialCharacterProvider')]
+    public function testPlaceholderEscapesSpecialCharacters(string $value, string $escaped): void
+    {
+        $this->assertStringContainsString("placeholder='$escaped'", input('name', placeholder: $value));
+    }
+
+    public function testIdAndNameAreEscaped(): void
+    {
+        $actual = input("na'me", id: "i'd");
+
+        $this->assertStringContainsString("id='i&#039;d'", $actual);
+        $this->assertStringContainsString("name='na&#039;me'", $actual);
+    }
+
+    public function testIdFallsBackToTheEscapedName(): void
+    {
+        $this->assertStringContainsString("id='na&#039;me'", input("na'me"));
+    }
+
+    public function testTypeIsEscaped(): void
+    {
+        $actual = input('name', type: "text' onload='alert(1)");
+
+        $this->assertStringContainsString("type='text&#039; onload=&#039;alert(1)'", $actual);
+    }
+
+    public function testCustomAttributesAreEscaped(): void
+    {
+        $actual = input('name', customAttributes: ['data-original' => "Captain's Chair"]);
+
+        $this->assertStringContainsString("data-original='Captain&#039;s Chair'", $actual);
+    }
+
+    public function testClassesAreEscaped(): void
+    {
+        $this->assertStringContainsString("class='form&#039;control'", input('name', classes: ["form'control"]));
+    }
+
+    public function testStylesAreEscaped(): void
+    {
+        $this->assertStringContainsString("style='color: red&#039;;'", input('name', styles: ['color' => "red'"]));
+    }
+
+    public function testNumericDefaultValueIsRenderedAsBefore(): void
+    {
+        $actual = input('name', [1, 255], 'number', true, [], 5, step: 1);
+
+        $this->assertStringContainsString("value='5'", $actual);
+    }
+
+    public function testFormValueLookupUsesTheRawName(): void
+    {
+        $GLOBALS['form_data'] = ["na'me" => 'submitted'];
+
+        $this->assertStringContainsString("value='submitted'", input("na'me"));
+    }
+
+    // endregion
+
     public static function nameProvider(): array
     {
         return [
@@ -235,5 +325,33 @@ final class InputFunctionTest extends TestCase
             [[1], InvalidArgumentException::class],
         ];
     }
+
+    public static function specialCharacterProvider(): array
+    {
+        return [
+            'apostrophe' => ["Captain's Chair", 'Captain&#039;s Chair'],
+            'double quote' => ['say "hi"', 'say &quot;hi&quot;'],
+            'angle brackets' => ['<script>alert(1)</script>', '&lt;script&gt;alert(1)&lt;/script&gt;'],
+            'ampersand' => ['a & b', 'a &amp; b'],
+            'attribute breakout' => ["' onload='alert(1)", '&#039; onload=&#039;alert(1)'],
+        ];
+    }
+
     // endregion
+
+    protected function tearDown(): void
+    {
+        unset($GLOBALS['form_data']);
+    }
+
+    private function parsedAttribute(string $html, string $attribute): string
+    {
+        $document = new DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $document->loadHTML('<form>' . $html . '</form>');
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        return $document->getElementsByTagName('input')->item(0)->getAttribute($attribute);
+    }
 }

@@ -238,14 +238,21 @@ function input(
         throw new InvalidArgumentException('Step must be set for number input');
     }
 
-    $inputStr = "<input type='$type'";
+    $escapedName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    $escapedId = htmlspecialchars($id ?: $name, ENT_QUOTES, 'UTF-8');
+    $escapedClasses = implode(' ', array_map(
+        static fn (string $class): string => htmlspecialchars($class, ENT_QUOTES, 'UTF-8'),
+        $classes,
+    ));
+
+    $inputStr = "<input type='" . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . "'";
 
     if ($isRequired) {
         $inputStr .= ' required';
     }
 
-    $inputStr .= $id ? " id='$id'" : " id='$name'";
-    $inputStr .= " name='$name'";
+    $inputStr .= " id='$escapedId'";
+    $inputStr .= " name='$escapedName'";
 
     if ('number' === $type) {
         $inputStr .= null !== $step ? " step='$step'" : '';
@@ -255,26 +262,34 @@ function input(
         }
     }
 
-    $inputStr .= $placeholder ? " placeholder='$placeholder'" : '';
+    if ($placeholder) {
+        $inputStr .= " placeholder='" . htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8') . "'";
+    }
 
     if (null !== $defaultValue) {
-        $inputStr .= sprintf(" value='%s'", $defaultValue);
+        $inputStr .= sprintf(" value='%s'", htmlspecialchars((string) $defaultValue, ENT_QUOTES, 'UTF-8'));
     } elseif (false === empty(formValue($name))) {
-        $inputStr .= sprintf(" value='%s'", formValue($name));
+        $inputStr .= sprintf(" value='%s'", htmlspecialchars(formValue($name), ENT_QUOTES, 'UTF-8'));
     }
 
     if (false === empty($length)) {
         $inputStr .= sprintf(" minlength='%d' maxlength='%d'", $length[0], $length[1]);
     }
 
-    $inputStr .= false === empty($classes) ? " class='" . implode(' ', $classes) . "'" : '';
+    $inputStr .= false === empty($classes) ? " class='$escapedClasses'" : '';
     $inputStr .= false === empty($styles) ?
         sprintf(
             " style='%s;'",
             implode(
                 '; ',
                 array_map(
-                    function ($v, $k) { return "$k: $v"; },
+                    function ($v, $k) {
+                        return sprintf(
+                            '%s: %s',
+                            htmlspecialchars((string) $k, ENT_QUOTES, 'UTF-8'),
+                            htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'),
+                        );
+                    },
                     $styles,
                     array_keys($styles),
                 ),
@@ -282,7 +297,7 @@ function input(
         ) : '';
 
     foreach ($customAttributes as $attr => $value) {
-        $inputStr .= " $attr='$value'";
+        $inputStr .= " $attr='" . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . "'";
     }
 
     $inputStr .= '>';
@@ -302,6 +317,13 @@ function formCheckbox(
     #[ArrayShape(['string'])]
     array $customAttributes = [],
 ): void {
+    $escapedName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    $escapedId = htmlspecialchars((string) (!empty($id) ? $id : $name), ENT_QUOTES, 'UTF-8');
+    $escapedClasses = implode(' ', array_map(
+        static fn ($class): string => htmlspecialchars((string) $class, ENT_QUOTES, 'UTF-8'),
+        $classes,
+    ));
+
     $inputStr = '<input type="checkbox" ';
 
     if ($isRequired) {
@@ -309,11 +331,11 @@ function formCheckbox(
     }
 
     if (false === empty($name) || false === empty($id)) {
-        $inputStr .= sprintf(' id="%s" ', !empty($id) ? $id : $name);
+        $inputStr .= sprintf(' id="%s" ', $escapedId);
     }
 
     if (false === empty($name)) {
-        $inputStr .= sprintf(' name="%s" ', $name);
+        $inputStr .= sprintf(' name="%s" ', $escapedName);
     }
 
     if (true === $checked) {
@@ -323,19 +345,23 @@ function formCheckbox(
     }
 
     if (false === empty($classes)) {
-        $inputStr .= sprintf(' class="%s" ', implode(' ', $classes));
+        $inputStr .= sprintf(' class="%s" ', $escapedClasses);
     }
 
     if (false === empty($styles)) {
         $inputStr .= ' style="';
         foreach ($styles as $styleName => $styleValue) {
-            $inputStr .= sprintf('%s: %s; ', $styleName, $styleValue);
+            $inputStr .= sprintf(
+                '%s: %s; ',
+                htmlspecialchars((string) $styleName, ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars((string) $styleValue, ENT_QUOTES, 'UTF-8'),
+            );
         }
         $inputStr .= '" ';
     }
 
     foreach ($customAttributes as $attr => $attrValue) {
-        $inputStr .= " $attr=\"$attrValue\"";
+        $inputStr .= " $attr=\"" . htmlspecialchars((string) $attrValue, ENT_QUOTES, 'UTF-8') . '"';
     }
 
     $inputStr .= '>';
@@ -366,15 +392,22 @@ function formTextarea(
         throw new InvalidArgumentException("Invalid wrap value for '$name' textarea. Valid values are 'soft' and 'hard'.");
     }
 
+    $escapedName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    $escapedId = htmlspecialchars((string) (!empty($id) ? $id : $name), ENT_QUOTES, 'UTF-8');
+    $escapedClasses = implode(' ', array_map(
+        static fn ($class): string => htmlspecialchars((string) $class, ENT_QUOTES, 'UTF-8'),
+        $classes,
+    ));
+
     $inputStr = '<textarea ';
     $inputStr .= $isRequired ? ' required ' : '';
 
     if (false === empty($name) || false === empty($id)) {
-        $inputStr .= sprintf(' id="%s" ', !empty($id) ? $id : $name);
+        $inputStr .= sprintf(' id="%s" ', $escapedId);
     }
 
     if (false === empty($name)) {
-        $inputStr .= sprintf(' name="%s" ', $name);
+        $inputStr .= sprintf(' name="%s" ', $escapedName);
     }
 
     if (null !== $rows) {
@@ -382,13 +415,13 @@ function formTextarea(
     }
 
     if (null !== $cols) {
-        $inputStr .= sprintf(' cols="%s" ', $cols);
+        $inputStr .= sprintf(' cols="%s" ', htmlspecialchars($cols, ENT_QUOTES, 'UTF-8'));
     }
 
     $inputStr .= sprintf(' wrap="%s" ', $wrap);
 
     if (false === empty($placeholder)) {
-        $inputStr .= sprintf(' placeholder="%s" ', $placeholder);
+        $inputStr .= sprintf(' placeholder="%s" ', htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8'));
     }
 
     if (false === empty($length)) {
@@ -396,25 +429,29 @@ function formTextarea(
     }
 
     if (false === empty($classes)) {
-        $inputStr .= sprintf(' class="%s" ', implode(' ', $classes));
+        $inputStr .= sprintf(' class="%s" ', $escapedClasses);
     }
 
     if (false === empty($styles)) {
         $inputStr .= ' style="';
         foreach ($styles as $styleName => $styleValue) {
-            $inputStr .= sprintf('%s: %s; ', $styleName, $styleValue);
+            $inputStr .= sprintf(
+                '%s: %s; ',
+                htmlspecialchars((string) $styleName, ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars((string) $styleValue, ENT_QUOTES, 'UTF-8'),
+            );
         }
         $inputStr .= '" ';
     }
 
     foreach ($customAttributes as $attr => $attrValue) {
-        $inputStr .= sprintf(' %s="%s" ', $attr, $attrValue);
+        $inputStr .= sprintf(' %s="%s" ', $attr, htmlspecialchars((string) $attrValue, ENT_QUOTES, 'UTF-8'));
     }
 
     if (null !== $defaultValue) {
-        $inputStr .= sprintf('>%s', $defaultValue);
+        $inputStr .= sprintf('>%s', htmlspecialchars($defaultValue, ENT_QUOTES, 'UTF-8'));
     } elseif (null !== formValue($name)) {
-        $inputStr .= sprintf('>%s', formValue($name));
+        $inputStr .= sprintf('>%s', htmlspecialchars(formValue($name), ENT_QUOTES, 'UTF-8'));
     }
 
     $inputStr .= '</textarea>';
@@ -455,53 +492,65 @@ function formSelect(
         }
     }
 
+    $escapedName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    $escapedClasses = implode(' ', array_map(
+        static fn ($class): string => htmlspecialchars((string) $class, ENT_QUOTES, 'UTF-8'),
+        $classes,
+    ));
+
     $inputStr = '<select ';
     $inputStr .= $isRequired ? ' required ' : '';
 
-    $inputStr .= sprintf(' id="%s" ', $id);
+    $inputStr .= sprintf(' id="%s" ', htmlspecialchars($id, ENT_QUOTES, 'UTF-8'));
 
     if (false === empty($name)) {
-        $inputStr .= sprintf(' name="%s" ', $name);
+        $inputStr .= sprintf(' name="%s" ', $escapedName);
     }
 
     if (false === empty($classes)) {
-        $inputStr .= sprintf(' class="%s" ', implode(' ', $classes));
+        $inputStr .= sprintf(' class="%s" ', $escapedClasses);
     }
 
     if (false === empty($styles)) {
         $inputStr .= ' style="';
         foreach ($styles as $styleName => $styleValue) {
-            $inputStr .= sprintf('%s: %s; ', $styleName, $styleValue);
+            $inputStr .= sprintf(
+                '%s: %s; ',
+                htmlspecialchars((string) $styleName, ENT_QUOTES, 'UTF-8'),
+                htmlspecialchars((string) $styleValue, ENT_QUOTES, 'UTF-8'),
+            );
         }
         $inputStr .= '" ';
     }
 
     foreach ($customAttributes as $attr => $attrValue) {
-        $inputStr .= sprintf(' %s="%s" ', $attr, $attrValue);
+        $inputStr .= sprintf(' %s="%s" ', $attr, htmlspecialchars((string) $attrValue, ENT_QUOTES, 'UTF-8'));
     }
 
     if (false === empty($onChange)) {
-        $inputStr .= ' onchange="' . $onChange . '" ';
+        $inputStr .= ' onchange="' . htmlspecialchars($onChange, ENT_QUOTES, 'UTF-8') . '" ';
     }
 
     $inputStr .= '>';
 
     if (false === empty($infoField)) {
-        $inputStr .= sprintf('<option selected disabled value="%s">%s</option>', $infoField['value'], $infoField['label']);
+        $inputStr .= sprintf(
+            '<option selected disabled value="%s">%s</option>',
+            htmlspecialchars((string) $infoField['value'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars((string) $infoField['label'], ENT_QUOTES, 'UTF-8'),
+        );
     }
 
     foreach ($options as $option) {
-        $inputStr .= sprintf('<option value="%s" ', $option->$value());
+        $optionValue = $option->$value();
+        $inputStr .= sprintf('<option value="%s" ', htmlspecialchars((string) $optionValue, ENT_QUOTES, 'UTF-8'));
 
-        if (null !== $defaultValue && $defaultValue === $option->$value()) {
+        if (null !== $defaultValue && $defaultValue === $optionValue) {
             $inputStr .= ' selected ';
         }
 
-        if (is_string($label)) {
-            $inputStr .= sprintf('>%s</option>', $option->$label());
-        } else {
-            $inputStr .= sprintf('>%s</option>', $label($option));
-        }
+        $optionLabel = is_string($label) ? $option->$label() : $label($option);
+        $inputStr .= sprintf('>%s</option>', htmlspecialchars((string) $optionLabel, ENT_QUOTES, 'UTF-8'));
 
         $inputStr .= '</option>';
     }
