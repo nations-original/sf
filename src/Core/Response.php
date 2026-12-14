@@ -63,7 +63,7 @@ final class Response extends \Symfony\Component\HttpFoundation\Response
 
             if ($this->view instanceof AbstractView) {
                 $array = explode('\\', $this->view::class);
-                echo '<div class="' . htmlspecialchars((string) array_pop($array), ENT_QUOTES, 'UTF-8') . '">';
+                echo '<div class="' . array_pop($array) . '">';
                 $this->view->show();
                 echo '</div>';
             } elseif (null !== $this->renderedContent) {
@@ -109,7 +109,7 @@ final class Response extends \Symfony\Component\HttpFoundation\Response
         if ($this->view instanceof AbstractView) {
             $array = explode('\\', $this->view::class); ?>
 
-            <div class="<?php echo htmlspecialchars((string) array_pop($array), ENT_QUOTES, 'UTF-8'); ?>">
+            <div class="<?php echo array_pop($array); ?>">
                 <?php $this->view->show(); ?>
             </div>
 

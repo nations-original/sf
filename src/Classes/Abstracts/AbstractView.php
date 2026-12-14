@@ -86,7 +86,7 @@ abstract class AbstractView
             } else {
                 $array = explode('\\', $view);
                 if ($class->isViewClassTagEnabled()) {
-                    echo sprintf('<div class="%s">', htmlspecialchars((string) array_pop($array), ENT_QUOTES, 'UTF-8'));
+                    echo sprintf('<div class="%s">', array_pop($array));
                 }
 
                 $class->show();
